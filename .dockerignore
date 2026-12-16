@@ -1,0 +1,6 @@
+.env
+data/
+node_modules/
+test-site/
+*.zip
+*.log

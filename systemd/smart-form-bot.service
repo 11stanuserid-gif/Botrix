@@ -1,0 +1,47 @@
+[Unit]
+StartLimitIntervalSec=0
+StartLimitBurst=0
+Description=Smart Form Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/smart-form-bot
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=2
+Environment=NODE_ENV=production
+# Node's fetch must use the proxy env vars (HTTPS_PROXY etc. from .env)
+# to reach the captcha API; without this the captcha fetch fails with
+# "fetch failed" even though the key is configured.
+Environment=NODE_USE_ENV_PROXY=1
+# The VM egress proxy intercepts TLS with its own CA: Node's fetch (and
+# any in-process HTTPS) must trust /run/hatch/egress-tls/ca-bundle.pem or
+# every fetch fails ("fetch failed"). Without these, the proxy-pool
+# auto-refresh, Coinivo email and arkose captcha fetches all fail silently
+# in the service (they work from a shell only because the runtime injects
+# these vars there). Found 2026-12-10 while wiring the auto proxy pool.
+Environment=NODE_EXTRA_CA_CERTS=/run/hatch/egress-tls/ca-bundle.pem
+Environment=SSL_CERT_FILE=/run/hatch/egress-tls/ca-bundle.pem
+# Egress proxy vars MUST be in the systemd environment (not only in .env):
+# Node reads the proxy env vars ONCE at process startup to configure its
+# fetch dispatcher — vars loaded later by dotenv are ignored, so fetch
+# goes direct and fails. (Verified 2026-12-10: fetch works when the vars
+# are present at startup, fails when dotenv sets them afterwards.) The
+# URLs carry no credentials: the runtime mints a fresh egress password
+# per shell session, so a stored password goes stale; the egress proxy
+# accepts unauthenticated CONNECT from this VM.
+Environment=HTTPS_PROXY=http://hatch-egress-proxy:3128
+Environment=https_proxy=http://hatch-egress-proxy:3128
+Environment=HTTP_PROXY=http://hatch-egress-proxy:3128
+Environment=http_proxy=http://hatch-egress-proxy:3128
+Environment=NO_PROXY=localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2,fd8b:4f84:7d32:99::1,[fd8b:4f84:7d32:99::1],fd8b:4f84:7d32:99::2,[fd8b:4f84:7d32:99::2]
+Environment=no_proxy=localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2,fd8b:4f84:7d32:99::1,[fd8b:4f84:7d32:99::1],fd8b:4f84:7d32:99::2,[fd8b:4f84:7d32:99::2]
+# Playwright browsers live in the hatch user's cache (persistent across VM
+# restarts); the service runs as root, whose own /root/.cache is wiped, so
+# point Playwright at the persistent location.
+Environment=PLAYWRIGHT_BROWSERS_PATH=/home/hatch/.cache/ms-playwright
+
+[Install]
+WantedBy=multi-user.target

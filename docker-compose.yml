@@ -1,0 +1,14 @@
+services:
+  smart-form-bot:
+    build: .
+    restart: always
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - WEB_PORT=3102
+    ports:
+      - "3102:3102"
+    volumes:
+      - ./data:/app/data
+    shm_size: 1gb

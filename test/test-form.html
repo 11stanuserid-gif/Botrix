@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><title>Test Register</title></head><body>
+<h1>Register Karo</h1>
+<div id="step1">
+  <label>Mobile Number</label>
+  <input type="tel" name="mobile" placeholder="10 digit mobile" maxlength="10">
+  <button id="sendOtp">Send OTP</button>
+</div>
+<div id="step2" style="display:none">
+  <label>OTP daalo</label>
+  <input type="text" name="otp" autocomplete="one-time-code" placeholder="OTP">
+  <button id="verify">Verify</button>
+</div>
+<div id="step3" style="display:none">
+  <label>Poora Naam</label>
+  <input type="text" name="fullname" placeholder="Full Name">
+  <label>Email</label>
+  <input type="email" name="email" placeholder="Email">
+  <label>Date of Birth</label>
+  <input type="date" name="dob">
+  <label><input type="checkbox" name="terms"> Terms accept karta hoon</label>
+  <button id="submit">Submit</button>
+</div>
+<div id="done" style="display:none"><h2>Thank You! Registration Success</h2></div>
+<script>
+const show = (id) => { ['step1','step2','step3','done'].forEach(s =>
+  document.getElementById(s).style.display = s === id ? 'block' : 'none'); };
+document.getElementById('sendOtp').onclick = () => show('step2');
+document.getElementById('verify').onclick = () => show('step3');
+document.getElementById('submit').onclick = () => show('done');
+</script>
+</body></html>
